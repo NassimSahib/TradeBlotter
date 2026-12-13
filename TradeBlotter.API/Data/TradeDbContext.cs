@@ -25,6 +25,8 @@ namespace TradeBlotter.API.Data
 
                     entity.Property(t => t.State)
                           .HasConversion<string>();
+
+                    entity.HasIndex(t => t.Reference).IsUnique();
                 });
         }
 

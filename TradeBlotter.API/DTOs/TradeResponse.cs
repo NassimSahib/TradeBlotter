@@ -1,6 +1,10 @@
-﻿namespace TradeBlotter.API.DTOs
+﻿using TradeBlotter.API.Models;
+
+namespace TradeBlotter.API.DTOs
 {
     public class TradeResponse
     {
+        public required int Id { get; init; }
+        public required State State { get; init; }
     }
 }
