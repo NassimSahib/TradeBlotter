@@ -1,6 +1,7 @@
 ﻿using TradeBlotter.API.Data;
 using TradeBlotter.API.Models;
 using TradeBlotter.API.DTOs;
+using Microsoft.AspNetCore.Mvc;
 
 namespace TradeBlotter.API.Services
 {
@@ -63,6 +64,7 @@ namespace TradeBlotter.API.Services
             {
                 Instrument = request.Instrument,
                 Reference = request.Reference,
+
                 Price = request.Price,
                 Quantity = request.Quantity,
                 Side = side,
@@ -78,10 +80,70 @@ namespace TradeBlotter.API.Services
             TradeResponse response = new TradeResponse
             {
                 Id = tradeToCreate.Id,
-                State = tradeToCreate.State
+                State = tradeToCreate.State.ToString()
             };
 
             return response;
+        }
+
+        public async Task<TradeDetailsResponse?> GetTrade(int id)
+        {
+            if (id <= 0)
+            {
+                throw new ArgumentException("The Id must be positive", nameof(id));
+            }
+
+            var trade = await _dbContext.Trades.FindAsync(id);
+
+            if (trade == null)
+            {
+                return null;
+            }
+
+            var tradeDetailsResponse = new TradeDetailsResponse
+            {
+                Id = trade.Id,
+                Reference = trade.Reference,
+                Instrument = trade.Instrument,
+                Price = trade.Price,
+                Quantity = trade.Quantity,
+                Side = trade.Side.ToString(),
+                Date = DateTime.SpecifyKind(trade.Date, DateTimeKind.Utc),
+                State = trade.State.ToString()
+            };
+
+            return tradeDetailsResponse;
+           
+        }
+
+        public async Task<TradeResponse?> CancelTrade(int id)
+        {
+            if (id <= 0)
+            {
+                throw new ArgumentException("The Id muste be positive", nameof(id));
+            }
+
+            var tradeToCancel = await _dbContext.Trades.FindAsync(id);
+
+            if (tradeToCancel == null)
+            {
+                return null;
+            }
+            if (tradeToCancel.State == State.Active)
+            {
+                tradeToCancel.State = State.Cancelled;
+            }
+
+            await _dbContext.SaveChangesAsync();
+
+            var tradeResponse = new TradeResponse
+            {
+                Id = tradeToCancel.Id,
+                State = tradeToCancel.State.ToString()
+            };
+
+            return tradeResponse;
+
         }
     }
 }

@@ -5,6 +5,12 @@ namespace TradeBlotter.API.Services
     public interface ITradeService
     {
         Task<TradeResponse> CreateTrade(CreateTradeRequest request);
+
+        Task<TradeDetailsResponse?> GetTrade(int id);
+
+        Task<TradeResponse?> CancelTrade(int id);
+
+
         
     }
 }
