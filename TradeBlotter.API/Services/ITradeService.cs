@@ -10,7 +10,7 @@ namespace TradeBlotter.API.Services
 
         Task<TradeResponse?> CancelTrade(int id);
 
+        Task<List<TradeDetailsResponse>> GetTrades(int page);
 
-        
     }
 }

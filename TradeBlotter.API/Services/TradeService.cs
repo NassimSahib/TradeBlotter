@@ -1,7 +1,9 @@
-﻿using TradeBlotter.API.Data;
-using TradeBlotter.API.Models;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
+using TradeBlotter.API.Data;
 using TradeBlotter.API.DTOs;
-using Microsoft.AspNetCore.Mvc;
+using TradeBlotter.API.Models;
 
 namespace TradeBlotter.API.Services
 {
@@ -144,6 +146,36 @@ namespace TradeBlotter.API.Services
 
             return tradeResponse;
 
+        }
+
+        public async Task<List<TradeDetailsResponse>> GetTrades(int page)
+        {
+ 
+            if (page < 1)
+            {
+                throw new ArgumentException("Page must be greater than or equal to 1", nameof(page));
+            }
+
+            int offset = (page - 1) * 20;
+
+            var trades = await _dbContext.Trades
+                .OrderBy(trade => trade.Id)
+                .Skip(offset)
+                .Take(20)
+                .Select(trade => new TradeDetailsResponse
+                {
+                    Id = trade.Id,
+                    Reference = trade.Reference,
+                    Instrument = trade.Instrument,
+                    Price = trade.Price,
+                    Quantity = trade.Quantity,
+                    Side = trade.Side.ToString(),
+                    Date = DateTime.SpecifyKind(trade.Date, DateTimeKind.Utc),
+                    State = trade.State.ToString()
+                })
+                .ToListAsync();
+
+            return trades;
         }
     }
 }

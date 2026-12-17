@@ -84,5 +84,22 @@ namespace TradeBlotter.API.Controllers
                 return BadRequest();
             }
         }
+
+        [HttpGet]
+        [ProducesResponseType(typeof(List<TradeDetailsResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> GetTrades([FromQuery] int page = 1)
+        {
+            try
+            {
+                var pagedTrades = await _service.GetTrades(page);
+                return Ok(pagedTrades);
+            } 
+            catch (ArgumentException ex)
+            {
+                Console.WriteLine(ex);
+                return BadRequest();
+            }
+        }
     }
 }
